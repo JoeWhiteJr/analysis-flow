@@ -1,0 +1,280 @@
+# THE INVENTORY. Every analysis the flowchart can land on. Filter it with route.py; never read it top to bottom.
+# id | the question it answers | objective | variables | DV scale | dependence | R function (package::function) or source
+# a leading + = Joe met it in class or used it, but it has no card yet
+# objective: clean reduce describe classify compare predict explain design decide | business: understand collect define model specify track
+# variables: 1 = just one, M = more than one, T = way too many
+# DV scale: none cont bin nom ord count prop time multi   (time = time until an event, multi = several DVs at once)
+# dependence: ind = independent rows, rep = repeated or grouped, ts = time, geo = location     * = any
+
+## Clean: can I trust this data?
+missing-data | How much is missing, is it random, and what do I do about it? | clean | * | * | * | naniar::miss_var_summary, mice::mice
+likert-check | Can I treat these Likert items as numbers? | clean | * | ord | * | psych::polychoric, lavaan ordered=
+outlier-check | Are a few odd cases driving the result? | clean | * | * | * | boxplot.stats, cooks.distance, mahalanobis
+careless-responding | Did people actually read the survey? | clean | T | * | ind | careless::longstring, careless::irv
+normality-check | Is it bell-shaped enough for this test? | clean | * | cont | * | shapiro.test, qqnorm
+equal-variance-check | Do the groups have the same spread? | clean | M | cont | ind | car::leveneTest, bartlett.test
+multicollinearity-check | Are my predictors saying the same thing? | clean | M,T | * | * | car::vif
+transformation | Can I reshape a skewed variable? | clean | * | cont | * | MASS::boxcox, log
+stationarity-check | Does this series drift or wander? | clean | * | cont | ts | tseries::adf.test, tseries::kpss.test
+survey-weighting | Does my sample match the population? | clean | * | * | ind | survey::svydesign, survey::rake
+bot-detection | Are some of these respondents bots or duplicates? | clean | T | * | ind | attention checks, timing, duplicate IPs
+
+## Reduce: way too many variables
+pca-efa | What few themes sit under all these items? | reduce,explain | M,T | none | ind | psych::fa, psych::principal
+reliability | Do these items belong in one scale? | reduce | M,T | none | ind | psych::alpha, psych::omega
+cfa | Does the theme structure I claim hold up? | reduce,explain | M,T | none | ind | lavaan::cfa
+correspondence-analysis | Which categories go together, on a map? | reduce,explain | M,T | none | ind | MASS::corresp, FactoMineR::CA
+multiple-correspondence | Same map, for many yes/no or category questions? | reduce,explain | T | none | ind | FactoMineR::MCA
+mds | Can I draw a map from how similar things are? | reduce,explain | M,T | none | ind | cmdscale, MASS::isoMDS
+variable-clustering | Which variables can stand in for the others? | reduce | T | none | ind | ClustOfVar::hclustvar
++item-response-theory | Which questions are hard, and which separate people best? | reduce,explain | T | none | ind | mirt::mirt
++bifactor | Is there one general factor plus smaller ones? | reduce,explain | T | none | ind | psych::omega, lavaan::cfa
++measurement-invariance | Does the scale mean the same thing in every group? | reduce,compare | T | none | ind | semTools::measEq.syntax
++differential-item-functioning | Is one question unfair to a group? | reduce,compare | T | none | ind | lordif::lordif, difR::difLogistic
+independent-components | What separate signals were mixed together? | reduce | T | none | *  | fastICA::fastICA
+tsne-umap | Can I see the shape of very wide data in 2D? | reduce,describe | T | none | ind | Rtsne::Rtsne, uwot::umap
+text-analysis | What are people saying, and how do they feel? | reduce,describe | M,T | none | ind | tidytext::unnest_tokens
+topic-model | What topics run through all this text? | reduce,classify | T | none | ind | topicmodels::LDA
+lasso | Which few predictors survive out of many? | reduce,predict | M,T | cont,bin,nom,count,time | ind | glmnet::cv.glmnet
+pls-regression | Too many correlated predictors: can I still predict Y? | reduce,predict | T | cont,multi | ind | pls::plsr
+
+## Describe
+descriptives | What does this look like? | describe | 1,M | none,cont,bin,nom,ord,count | * | summary, psych::describe
+probability-and-distributions | Which distribution fits, and how likely is this value? | describe | 1 | none | ind | fitdistrplus::fitdist, pnorm
++normality-tests | Is it normal? | describe | 1 | none | ind | shapiro.test, nortest::ad.test
++crosstabs | How do two categories break down together? | describe | M | none,bin,nom,ord | ind | table, prop.table
+correlation | Do two numbers move together? | describe | M | none,cont | ind | cor.test
++spearman-kendall | Do two rankings move together? | describe | M | none,ord,cont | ind | cor.test(method="spearman")
+polychoric-correlation | Do two Likert items move together? | describe | M,T | none,ord | ind | psych::polychoric
+point-biserial | Does a yes/no move with a number? | describe | M | none,bin,cont | ind | cor.test, ltm::biserial.cor
++confidence-interval | How sure am I about this number? | describe,compare | 1 | none | ind | t.test, prop.test
+bootstrap | How sure am I when no formula fits? | describe,compare | * | * | ind | boot::boot
+interrater-agreement | Do two raters see the same thing? | describe | M | none,nom,ord | rep | psych::cohen.kappa, irr::kripp.alpha
++icc | How alike are scores from the same rater, person or group? | describe | M | none,cont | rep | psych::ICC
+bland-altman | Do two measuring tools agree? | describe,compare | M | none,cont | rep | blandr::blandr.statistics
+maxdiff | What matters most when people are forced to choose? | describe | T | none | rep | Sawtooth Lighthouse Studio
+network-analysis | Who is connected to whom? | describe,explain | M,T | none | ind | igraph::graph_from_data_frame
++psychometric-network | Which survey items pull on each other? | describe,explain | T | none | ind | bootnet::estimateNetwork
+market-basket | What gets bought together? | describe,explain | T | none | ind | arules::apriori
+inequality-index | How evenly is it spread? | describe | 1 | none | ind | ineq::Gini
+spectral-analysis | Is there a hidden cycle? | describe,predict,explain | 1,M | none,cont | ts | astsa::mvspec, TSA::periodogram
+autocorrelation | Does today depend on yesterday? | describe | 1,M | none,cont | ts | acf, pacf
+decomposition | What is trend, what is season, what is noise? | describe | 1,M | none,cont | ts | stl
+spatial-autocorrelation | Are nearby places alike? | describe | M | none,cont | geo | spdep::moran.test
+heat-map-density | Where do things pile up on a map? | describe | M | none,count | geo | MASS::kde2d, spatstat.explore::density.ppp
+
+## Classify
+filter-sort | Which cases meet my rule? | classify | 1,M | none | * | subset, order
+cluster | Who looks alike? | classify,explain,reduce | 1,M,T | none | ind | hclust(method="ward.D2")
++kmeans | Who looks alike, when I know how many groups? | classify | M,T | none | ind | kmeans, cluster::silhouette
+kprototypes | Who looks alike, with numbers and categories mixed? | classify | M,T | none | ind | clustMixType::kproto
+dbscan | Are there odd-shaped groups, and who fits nowhere? | classify | M,T | none | ind,geo | dbscan::dbscan
+latent-profile | Are there hidden types, from number scores? | classify | M,T | none | ind | tidyLPA::estimate_profiles
+latent-class | Are there hidden types, from yes/no or category answers? | classify | M,T | none | ind | poLCA::poLCA
+trajectory-groups | Are there hidden types of change over time? | classify | M | cont | rep,ts | lcmm::hlme
+anomaly-detection | Which cases do not belong? | classify | M,T | none | ind,ts | isotree::isolation.forest
+rfm-segmentation | Who are my best customers: recent, frequent, big spenders? | classify | M | none | ind | dplyr
+discriminant-analysis | Which group does this one belong to? | classify,predict,explain | M | bin,nom | ind | MASS::lda
+quadratic-discriminant | Same, when groups have different spreads? | classify,predict | M | bin,nom | ind | MASS::qda
+chaid-decision-tree | What yes/no questions sort people into groups? | classify,predict,explain | M,T | bin,nom,ord,cont,count | ind | rpart::rpart
+
+## Compare
+one-sample-tests-and-CIs | Is this group different from a known number? | compare | 1 | none | ind | t.test(mu=)
+one-sample-wilcoxon | Same, when the data is skewed or ranked? | compare | 1 | none | ind | wilcox.test(mu=)
++one-sample-proportion | Is this percent different from the target? | compare | 1 | none | ind | binom.test, prop.test
+goodness-of-fit | Do these counts match what I expected? | compare | 1 | none | ind | chisq.test(p=)
++control-chart | Is this process steady or has something changed? | compare | 1,M | none,cont,prop,count | ts | qcc::qcc
+process-capability | Can this process stay inside the spec limits? | compare | 1 | none | ts,ind | qcc::process.capability
+two-group-tests | Are two group averages different? | compare | M | cont | ind | t.test(y ~ g)
++paired-t | Did the same people change? | compare | M | cont | rep | t.test(paired=TRUE)
++mann-whitney | Are two groups different, with skewed or ranked data? | compare | M | ord,cont,count | ind | wilcox.test(y ~ g)
+wilcoxon-signed-rank | Did the same people change, with skewed or ranked data? | compare | M | ord,cont | rep | wilcox.test(paired=TRUE)
+equivalence-test | Can I show two groups are the same? | compare | M | cont,prop | ind,rep | TOSTER::t_TOST
+kpi-gap | Across many KPIs, where is the best group furthest from the worst? | compare | T | cont,bin,ord | ind | sapply + p.adjust
+anova | Are three or more group averages different? | compare | M | cont | ind | afex::aov_ez
+welch-anova | Same, when groups have different spreads? | compare | M | cont | ind | oneway.test
+kruskal-wallis | Are three or more groups different, with skewed or ranked data? | compare | M | ord,cont,count | ind | kruskal.test
++post-hoc-tests | Which groups exactly differ? | compare | M | cont,bin,count,ord | ind,rep | emmeans::emmeans, TukeyHSD
++repeated-measures-anova | Did the same people change across three or more times? | compare | M | cont | rep | afex::aov_ez(within=)
+friedman | Same, with skewed or ranked data? | compare | M | ord,cont | rep | friedman.test
+mixed-anova | Did one group change more than the other? | compare | M | cont | rep | afex::aov_ez(between=, within=)
+ancova | Are groups different once I account for something else? | compare,explain | M | cont | ind | jmv::ancova
+nested-anova | Is it the teacher or the school? | compare | M | cont | rep | aov(y ~ a/b)
++manova | Are groups different on several outcomes at once? | compare | M | multi | ind | manova
+chi-square | Do two categories depend on each other? | compare,describe | M | bin,nom,ord,none | ind | chisq.test, fisher.test
+two-proportions | Are two percents different (A/B test)? | compare | M | bin,prop | ind | prop.test
+mcnemar | Did the same people switch their yes/no? | compare | M | bin | rep | mcnemar.test
+cochran-q | Same, across three or more times? | compare | M | bin | rep | RVAideMemoire::cochran.qtest
+cochran-mantel-haenszel | Does the yes/no difference hold within every subgroup? | compare | M | bin,nom | ind | mantelhaen.test
++variance-tests | Is one group more consistent than another? | compare | M | cont | ind | var.test, car::leveneTest
+ks-two-sample | Do two groups have different shapes, not just averages? | compare | M | cont | ind | ks.test
+log-rank | Does one group last longer before the event? | compare | M | time | ind | survival::survdiff
+permutation-test | Is it real, without assuming any distribution? | compare | M | cont,ord,count,bin | ind,rep | coin::independence_test
+bayesian-tests | How strong is the evidence, including for no difference? | compare | 1,M | none,cont,bin,prop | ind,rep | BayesFactor::ttestBF
+partial-correlation | Is the link real once Z is held fixed? | compare,explain,describe | M | none,cont | ind | ppcor::pcor.test
+meta-analysis | What do all the studies say together? | compare,explain | M | cont,bin | rep | metafor::rma
+
+## Predict
+regression | What does Y come out to, and what drives it? | predict,explain | M | cont | ind | lm
+polynomial-spline | What if the line bends? | predict,explain | M | cont | ind | splines::ns, poly
+gam | What shape is the curve? | predict,explain | M | cont,bin,count | ind,ts,geo | mgcv::gam
+ridge | How do I keep every predictor when they overlap? | predict | M,T | cont,bin,count,nom,time | ind | glmnet::cv.glmnet(alpha=0)
+elastic-net | What if I want lasso and ridge at once? | reduce,predict | M,T | cont,bin,count,nom,time | ind | glmnet::cv.glmnet(alpha=0.5)
+adaptive-lasso | Lasso, but fairer to the strong predictors? | reduce,predict | M,T | cont,bin,count | ind | glmnet(penalty.factor=)
+group-lasso | Keep or drop whole blocks of variables together? | reduce,predict | M,T | cont,bin,count | ind | grpreg::cv.grpreg
+scad-mcp | Lasso without shrinking the big effects? | reduce,predict | M,T | cont,bin,count | ind | ncvreg::cv.ncvreg
+stability-selection | Would lasso pick the same variables again? | reduce,explain | M,T | cont,bin,count | ind | stabs::stabsel
+principal-components-regression | Shrink the predictors to a few themes, then predict? | reduce,predict | M,T | cont | ind | pls::pcr
+stepwise-best-subset | Which small set of predictors works? (lasso is safer) | predict | M | cont,bin | ind | MASS::stepAIC, leaps::regsubsets
+logistic-regression | What are the odds of yes? | predict,explain | M | bin | ind | glm(family=binomial)
+probit | Same idea, with a normal curve behind the yes/no? | predict,explain | M | bin | ind | glm(binomial(link="probit"))
+multinomial-logit | Which of several categories? | predict,explain | M | nom | ind | nnet::multinom
+ordinal-regression | Which level on a ranked scale? | predict,explain | M | ord | ind | MASS::polr, ordinal::clm
+discrete-choice | Which option will people pick, and what would they pay? | predict,explain | M | nom | rep,ind | logitr::logitr, mlogit::mlogit
+conjoint | What is each product feature worth? | predict,decide | M,T | nom,ord | rep | logitr::logitr, bayesm
+beta-regression | What percent, between 0 and 1? | predict,explain | M | prop | ind | betareg::betareg
+naive-bayes | Which group, adding up independent clues? | predict | M,T | bin,nom | ind | e1071::naiveBayes
+knn | What did the most similar cases do? | predict | M | bin,nom,cont | ind | caret::train(method="knn")
+svm | Where is the widest gap between groups? | predict | M,T | bin,nom,cont | ind | e1071::svm
+random-forest | What do hundreds of trees vote for? | predict | M,T | bin,nom,cont,count | ind | randomForest::randomForest, ranger::ranger
+xgboost | What if each tree fixes the last one's mistakes? | predict | M,T | bin,nom,cont,count,time | ind | xgboost::xgb.train
+lightgbm | Same, for very large data? | predict | M,T | bin,nom,cont,count | ind | lightgbm::lgb.train
+catboost | Same, with many category variables? | predict | M,T | bin,nom,cont | ind | catboost (installed from GitHub)
+adaboost | What if hard cases count more each round? | predict | M,T | bin,nom | ind | adabag::boosting
+bart | Trees that also say how sure they are? | predict,explain | M,T | cont,bin | ind | dbarts::bart
+mars | What if the line bends at certain points? | predict,explain | M,T | cont,bin,count | ind | earth::earth
+gaussian-process | A smooth curve that says where it is unsure? | predict | M | cont,bin | ind,ts,geo | kernlab::gausspr
+neural-net-classifier | Which group, when the pattern is complicated? | predict | M,T | bin,nom | ind | caret::train(method="nnet")
+neural-net-regression | What number, when the pattern is complicated? | predict | M,T | cont | ind,ts | neuralnet::neuralnet
+deep-learning | Images, audio, or huge text? | predict,classify | T | bin,nom,cont | ind,ts | torch
+ensemble-stacking | Do several models beat one? | predict | M,T | bin,nom,cont | ind | caretEnsemble::caretStack
+classifier-comparison | Which model predicts best? | predict | M,T | bin,nom | ind | caret::resamples
+sem-out-of-sample | Does my theory predict new people? | predict | M,T | cont,multi | ind | predicty.lavaan (course Rmd)
+forecasting-arima | What comes next, from the past? | predict,explain | 1,M | none,cont | ts | forecast::auto.arima
+exponential-smoothing | What comes next, trusting recent data more? | predict | 1,M | none,cont | ts | forecast::ets
+prophet | What comes next, with seasons and holidays? | predict | 1,M | none,cont,count | ts | prophet::prophet
+time-series-regression | What comes next, and what pushes it? | predict,explain | M | cont | ts | forecast::auto.arima(xreg=)
+vector-autoregression | How do several series push each other? | predict,explain | M | multi | ts | vars::VAR
+garch | How wild will it get? | predict | 1,M | none,cont | ts | rugarch::ugarchfit
+survival-cox | How long until it happens, and what speeds it up? | predict,explain | M | time | ind | survival::coxph
+kaplan-meier | What share is still going at each point? | describe,predict | 1,M | time,none | ind | survival::survfit
+weibull-reliability | When will this part fail? | predict,explain | 1,M | time | ind | survival::survreg
+collaborative-filtering | What would people like you choose? | predict | T | cont,bin | rep | recommenderlab::Recommender
+kriging | What is the value where I did not measure? | predict,explain | M | cont | geo | gstat::krige
+trend-surface | What is the overall slope across the map? | predict,explain | M | cont | geo | lm(z ~ poly(x, y))
+spatial-interpolation | What is it here, averaging the nearby points? | predict | M | cont | geo | gstat::idw
+
+## Explain
+dominance-analysis | Which driver deserves the most credit? | explain | M | cont,bin | ind | dominanceanalysis::dominanceAnalysis
+shapley-importance | Same, for a black-box model? | explain | M,T | cont,bin,nom | ind | kernelshap::kernelshap
+nca | What must be there for Y to happen at all? | explain | M | cont,ord | ind | NCA::nca_analysis
+qca | Which combinations of conditions lead to the outcome? | explain | M | bin | ind | QCA::truthTable
+count-regression | What drives a count with lots of zeros? | explain,predict,compare | M | count | ind | MASS::glm.nb
+zero-inflated | Are there two kinds of zero? | explain,predict | M | count | ind | pscl::zeroinfl
+quantile-regression | What drives the top or bottom, not the average? | explain,predict | M | cont | ind | quantreg::rq
+robust-regression | What drives Y when outliers will not go away? | explain,predict | M | cont | ind | MASS::rlm
+tobit | What drives Y when it is stuck at a floor or ceiling? | explain,predict | M | cont | ind | AER::tobit
+mixed-models | What drives Y when the same people or groups repeat? | explain,compare,predict | M | cont,bin,count | rep | lme4::lmer, lme4::glmer
+gee | Same, for the population average? | explain | M | cont,bin,count | rep | geepack::geeglm
+growth-curve | How do people change, and who changes faster? | explain,predict | M | cont | rep,ts | lme4::lmer, lavaan::growth
+panel-fixed-effects | What drives change within the same person or company? | explain | M | cont | rep | plm::plm
+moderation | Does the effect depend on who or when? | explain | M | cont,bin,count | ind | lm(y ~ x*m), emmeans::emtrends
+mediation | How does X get to Y? Through what? | explain | M | cont,bin | ind | mediation::mediate
+path-analysis | What does the whole chain of effects look like? | explain | M | cont,multi | ind | lavaan::sem
+sem | What is the map of hidden causes? | explain | M,T | cont,ord,multi | ind | lavaan::sem
+pls-sem | Same, to predict with a smaller sample? | explain,predict | T | cont,multi | ind | seminr::estimate_pls
+cross-lagged-panel | Which came first, X or Y? | explain | M | cont,multi | rep | lavaan::sem
+canonical-correlation | How does one set of variables connect to another set? | explain | M,T | multi,none | ind | candisc::cancor
+multivariate-regression | What drives several outcomes at once? | explain,predict | M | multi | ind | lm(cbind(y1, y2) ~ x)
+difference-in-differences | Did the change work, compared to a group that did not get it? | explain | M | cont,bin,count | rep,ts | fixest::feols
+interrupted-time-series | Did the trend break when we changed something? | explain,compare | 1,M | none,cont,count | ts | lm with time, level and slope terms
+causal-impact | What would have happened without the change? | explain | M | cont | ts | CausalImpact::CausalImpact
+regression-discontinuity | Did just making the cutoff matter? | explain | M | cont,bin | ind | rdrobust::rdrobust
+propensity-matching | What if I could compare people who were already alike? | explain,compare | M | cont,bin | ind | MatchIt::matchit
+double-machine-learning | What does X do to Y, with hundreds of controls? | explain | T | cont,bin | ind | DoubleML
+causal-forest | Who does the treatment help most? | explain,decide | M,T | cont,bin | ind | grf::causal_forest
+survival-frailty | How long until it happens, when events repeat or people are grouped? | predict,explain | M | time | rep | survival::coxph(frailty or cluster)
+instrumental-variables | Can a lucky nudge stand in for an experiment? | explain | M | cont | ind | AER::ivreg
+granger-causality | Does X's past help predict Y? | explain | M | cont | ts | lmtest::grangertest
+structural-breaks | When did the pattern change? | explain,describe | 1,M | none,cont | ts | strucchange::breakpoints
+spatial-regression | What drives Y when neighbors affect each other? | explain,predict | M | cont | geo | spatialreg::lagsarlm
+geographically-weighted | Does the driver change from place to place? | explain | M | cont | geo | GWmodel::gwr.basic
+bayesian-regression | What drives Y, using what I already knew? | explain,predict | M | cont,bin,count,ord | ind,rep | brms::brm
+multivariate-decomposition | Why is the gap between two groups there? | explain | M | cont | ind | oaxaca::oaxaca
+
+## Design a study, before any data
+power-analysis | How many people do I need? | design | * | * | * | pwr::pwr.t.test, simr::powerSim
+fractional-factorial-2kp | Which of many changes matter, in few runs? | design,compare,explain | M | cont | ind | FrF2::FrF2
+full-factorial | How do a few changes work together? | design,compare | M | cont,bin | ind | DoE.base::fac.design
+plackett-burman | Which of very many changes are worth a closer look? | design | T | cont | ind | FrF2::pb
+response-surface | What setting gives the best result? | design,predict,decide | M | cont | ind | rsm::rsm
+taguchi | What setting holds up when conditions vary? | design | M | cont | ind | DoE.base::oa.design
+randomized-experiment | Does X cause Y? | design | M | * | ind | sample, randomizr::complete_ra
+blocked-latin-square | How do I cancel out a nuisance? | design | M | cont | ind,rep | agricolae::design.lsd
+single-subject-abab | Does it work for this one person? | design,compare | M | cont,count,bin | rep,ts | scan::scdf, scan::tau_u
+sampling-plan | Who do I ask so the answer represents everyone? | design | * | * | * | sampling::strata
+questionnaire-validation | How do I build a scale that measures what I claim? | design | T | * | ind | expert review, pilot, then reliability, pca-efa, cfa
+
+## Decide
+monte-carlo | What range of results could we get? | decide,predict,design | * | cont,none | * | rnorm, quantile
+sensitivity-analysis | Which assumption would change the answer? | decide | M | cont,none | * | tornado chart, vary one input at a time
+linear-programming | What mix is best within my limits? | decide | M,T | cont | ind | lpSolve::lp
+simulation-queue | How long will people wait? | decide,predict | M | cont,count | ts | simmer::simmer
+multi-armed-bandit | How do I test and earn at the same time? | decide,design | M | bin,cont | ts | bandit::best_binomial_bandit
+markov-chain | Where does everyone end up, step by step? | decide,predict | M | nom | ts | markovchain::markovchain
+customer-lifetime-value | What is a customer worth over time? | decide,predict | M | cont,count | rep,ts | CLVTools
+price-sensitivity | What price feels too cheap, and too expensive? | decide,describe | M | cont | rep | pricesensitivitymeter::psm_analysis
+game-theory | What will they do if I do this? | decide | M | none | * | payoff matrix, Nash equilibrium
+ahp-weighted-matrix | Which option wins across many criteria? | decide | M | none | * | ahpsurvey::ahp
+
+## The 50 techniques (MGMT 4260). Answered by people, process or a decision. Details in babok.md.
+10.1 Acceptance and Evaluation Criteria | What must it do to pass, or how do we score the options? | specify,decide | - | - | - | babok.md
+10.2 Backlog Management | What work is left, and in what order? | track | - | - | - | babok.md
+10.3 Balanced Scorecard | Are we healthy on all four sides? | track,understand | - | - | - | babok.md
+10.4 Benchmarking and Market Analysis | How do we compare with the best? | understand | - | - | - | babok.md
+10.5 Brainstorming | What ideas do we have? | collect | - | - | - | babok.md
+10.6 Business Capability Analysis | What can we do, and where are the gaps? | understand | - | - | - | babok.md
+10.7 Business Cases | Is this worth doing? | decide | - | - | - | babok.md
+10.8 Business Model Canvas | How does this business make money? | model,understand | - | - | - | babok.md
+10.9 Business Rules Analysis | What rules guide the work? | model | - | - | - | babok.md
+10.10 Collaborative Games | How do we get the group thinking together? | collect | - | - | - | babok.md
+10.11 Concept Modelling | What do our words mean and how do they connect? | define | - | - | - | babok.md
+10.12 Data Dictionary | What does each variable mean? | define | - | - | - | babok.md
+10.13 Data Flow Diagrams | Where does the data come from and go? | define,model | - | - | - | babok.md
+10.14 Data Mining | What patterns are in all this data? | understand | - | - | - | babok.md
+10.15 Data Modelling | How should the data be organized? | define | - | - | - | babok.md
+10.16 Decision Analysis | Which option is best when the outcome is uncertain? | decide | - | - | - | babok.md
+10.17 Decision Modelling | How do we make this same decision every time? | decide,model | - | - | - | babok.md
+10.18 Document Analysis | What do the existing documents already tell us? | collect,understand | - | - | - | babok.md
+10.19 Estimation | How long and how much? | decide | - | - | - | babok.md
+10.20 Financial Analysis | Does it pay off? | decide | - | - | - | babok.md
+10.21 Focus Groups | How does a group feel about it? | collect | - | - | - | babok.md
+10.22 Functional Decomposition | What are the parts? | model | - | - | - | babok.md
+10.23 Glossary | Are we all using the same terms? | define | - | - | - | babok.md
+10.24 Interface Analysis | What connects to what? | model | - | - | - | babok.md
+10.25 Interviews | What does this person know? | collect | - | - | - | babok.md
+10.26 Item Tracking | Who owns this issue, and is it closed? | track | - | - | - | babok.md
+10.27 Lessons Learned | What went well and what did not? | track | - | - | - | babok.md
+10.28 Metrics and KPIs | How will we know it is working? | track | - | - | - | babok.md
+10.29 Mind Mapping | How do I organize these thoughts? | collect | - | - | - | babok.md
+10.30 Non-Functional Requirements | How well must it work? | specify | - | - | - | babok.md
+10.31 Observation | What do people really do? | collect | - | - | - | babok.md
+10.32 Organizational Modelling | Who reports to whom, and who has influence? | model | - | - | - | babok.md
+10.33 Prioritization | What comes first? | decide | - | - | - | babok.md
+10.34 Process Analysis | Where is the waste? | understand | - | - | - | babok.md
+10.35 Process Modelling | What are the steps? | model | - | - | - | babok.md
+10.36 Prototyping | Can we try it before we build it? | specify | - | - | - | babok.md
+10.37 Reviews | Is this work product any good? | track | - | - | - | babok.md
+10.38 Risk Analysis and Management | What could go wrong? | decide | - | - | - | babok.md
+10.39 Roles and Permissions Matrix | Who is allowed to do what? | model | - | - | - | babok.md
+10.40 Root Cause Analysis | Why does this keep happening? | understand | - | - | - | babok.md
+10.41 Scope Modelling | What is in and what is out? | model | - | - | - | babok.md
+10.42 Sequence Diagrams | Who talks to whom, in what order? | model | - | - | - | babok.md
+10.43 Stakeholder List, Map, or Personas | Who cares about this? | collect | - | - | - | babok.md
+10.44 State Modelling | What stages does one thing go through? | model | - | - | - | babok.md
+10.45 Survey or Questionnaire | What do many people think? | collect,design | - | - | - | babok.md
+10.46 SWOT Analysis | Where do we stand, inside and out? | understand | - | - | - | babok.md
+10.47 Use Cases and Scenarios | How will someone use it, step by step? | specify,model | - | - | - | babok.md
+10.48 User Stories | Who needs what, and why? | specify | - | - | - | babok.md
+10.49 Vendor Assessment | Can this supplier deliver? | decide | - | - | - | babok.md
+10.50 Workshops | How do we decide this together? | collect | - | - | - | babok.md
