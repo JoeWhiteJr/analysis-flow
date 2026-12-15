@@ -5,7 +5,8 @@ Base: Charlie Kufs, "Five Questions for Selecting a Statistical Method" (statswi
 ```
 What are they asking?
 ├─ People, process, or a decision ──► business branch (--obj only)
-└─ Numbers
+└─ Numbers ──► Q0 What claim? describe / predict / cause
+   │            (cause, not a randomized experiment ──► causal-diagram first)
    ├─ No data yet ──► --obj design
    └─ Data in hand ──► --obj clean first, then:
       Q1 How many variables?
@@ -52,4 +53,4 @@ A question can match two rows. Run both.
 | time until something happens | time | | | |
 | several outcomes at once | multi | | | |
 
-`rep` is Joe's addition: the 2010 chart only asks about time and location. Classify with a percent, time-until, or multi outcome has no method; that question is really compare or predict.
+Q0 is Joe's addition, from Hernán, Hsu & Healy (2019): the same data shape needs different methods for describing, predicting and showing cause. `rep` is also Joe's addition: the 2010 chart only asks about time and location. Classify with a percent, time-until, or multi outcome has no method; that question is really compare or predict.

@@ -11,6 +11,8 @@ Joe remembers stories, not method names. Every method recommended to him comes w
 | reliability ★ | **The bathroom scale:** step on twice, get the same number. | Do the items agree with each other? |
 | cfa ★ | **The sequel to EFA:** you called the themes; now prove it on new people. Done on split halves in DSIT/DBIT. | Confirm, don't explore |
 | text-analysis ★ | **Harry Potter:** count the words, and the mood of each book shows up. Joe did this on Growth Summit open-ends. | Turn words into numbers |
+| thematic-analysis | **The suggestion box:** read every note, pile the similar ones, name each pile, then have a friend sort them without seeing your piles. (new) | Read, pile, name, check |
+| measurement-invariance | **The stretchy ruler:** if the 2026 ruler is a different length than the 2025 one, a taller reading means nothing. (new) | Same question, same meaning, before comparing |
 
 ## Clean
 | Method | Story | Concept |
@@ -32,6 +34,7 @@ Joe remembers stories, not method names. Every method recommended to him comes w
 |---|---|---|
 | cluster ★ | **Growth Summit:** four kinds of residents, and the biggest was the Silent Majority. | Who looks alike? |
 | latent-profile ★ | **DSIT/DBIT:** are there hidden types of reasoners? | Clustering with probabilities and fit statistics |
+| latent-transition ☆ | **The two counties, a year later:** how many residents crossed the street from Distressed to Thriving? Growth Summit panel. | Hidden types, tracked over time |
 | discriminant-analysis | **Target knew she was pregnant** from her shopping cart. Class version: name the iris from its petals, 98% right. | Which group do you belong to? |
 | chaid-decision-tree | **The Titanic:** first question, man or woman? Then, which class? 93% of women outside 3rd class lived. | Twenty questions |
 
@@ -46,6 +49,7 @@ Joe remembers stories, not method names. Every method recommended to him comes w
 | mixed-models ☆ | **Apex Lab:** matches in one night are related, so 10 matches are not 10 independent facts. | Repeated measures on the same person |
 | partial-correlation | **Ice cream and crime again:** hold temperature still and r falls from .78 to .02. It was the heat. | Is the link real once Z is fixed? |
 | bayesian-tests | **The mammogram:** a positive test, and still only a 0.3% chance of cancer, because it is so rare at that age. | Start from the base rate |
+| multiple-comparisons | **Twenty lottery tickets:** buy enough and one wins. That is luck, not skill. (new) | More tests, more lucky hits |
 
 ## Predict
 | Method | Story | Concept |
@@ -85,6 +89,8 @@ Joe remembers stories, not method names. Every method recommended to him comes w
 |---|---|---|
 | fractional-factorial-2kp ☆ | **The bike ride:** 7 changes, only 8 rides instead of 128. Gear and dynamo mattered; the raincoat did not. Joe's version: Apex Lab. | Test many things at once, and earn the word "cause" |
 | monte-carlo | **Living next year 10,000 times:** profit averages about $50,000, with a 5% chance of a loss. | A range of futures, not one guess |
+| causal-diagram | **The firefighters:** more firefighters at a fire, more damage. Draw the arrows: big fires bring both. (new) | Draw what causes what, then control for the right things |
+| analysis-plan | **Calling your shot:** point at the bleachers before you swing, not after the ball lands. (new) | Decide the test before seeing the data |
 
 ## Decide (babok.md)
 | Method | Story | Concept |
@@ -105,3 +111,8 @@ A lens to offer when it fits (sales, KPIs, coaching people), never a step in the
 Finished analyses, newest first. Feeds the ★ and replaces textbook stories with Joe's own.
 | Date | Question | Method | What it found, as a story |
 |---|---|---|---|
+
+## Plans
+Written before the data is touched (methods.md#analysis-plan). Anything decided later is reported as exploratory.
+| Date | Question | Claim (describe / predict / cause) | Method | Outcome | Controls | What counts as a finding |
+|---|---|---|---|---|---|---|

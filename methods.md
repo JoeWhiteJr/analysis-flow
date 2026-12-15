@@ -12,6 +12,28 @@ Count it (`naniar::miss_var_summary`), then ask why it is missing. `naniar::mcar
 ### likert-check
 One Likert item is ranked, not a number; several items averaged into a scale can be treated as a number once reliability holds. Item-level work with fewer than 5 points, or lopsided answers: polychoric correlations (`psych::polychoric`, `psych::fa(cor="poly")`) and `lavaan::cfa(ordered=names(items))`. One item as the outcome: ordinal regression (`MASS::polr`). On the `bfi` items, Pearson said .49 and polychoric .56: plain correlation runs low on Likert data. Reverse-code before anything else.
 
+## Before you claim anything
+
+### causal-diagram
+Use whenever the claim is "X causes Y" or "X drives Y" and the data was not a randomized experiment. Draw an arrow from each variable to what it affects (`dagitty::dagitty("dag { Income -> Trust; Income -> SWLS; Trust -> SWLS }")`), then `adjustmentSets(dag, exposure="Trust", outcome="SWLS")` lists what to control for. Control for common causes (confounders). Do NOT control for things the cause produces (mediators) or things both cause (colliders): that adds bias. If a needed confounder was never measured, say the claim stays "associated with." Source: Hernán, Hsu & Healy (2019), "A second chance to get causal inference right," *Chance*.
+
+### analysis-plan
+Before touching the data, add a row to the Plans table at the bottom of playbook.md: the question, the claim (describe, predict or cause), the method, the outcome, the controls, and what result counts as a finding. Anything decided after looking at the data is reported as exploratory. For a paper, use the OSF preregistration template. Reason: with enough choices, some analysis always "works" (Gelman & Loken 2013, "The garden of forking paths").
+
+### multiple-comparisons
+Use when one question runs many tests: many group pairs, many items, many segments, many KPIs. `p.adjust(p, method="holm")` when each finding will be reported as real (controls the chance of any false hit); `method="BH"` when screening for leads (controls the share of false hits). Decide which tests form one family before running them. Report raw and adjusted p, and word findings that do not survive as "a pattern in this sample." Planned contrasts written in the analysis-plan need no correction.
+
+## Reduce: themes and scales
+
+### thematic-analysis
+Use for open-ended answers or interviews when the meaning matters more than word counts. Braun & Clarke (2006), six steps: read everything, code each comment, group codes into themes, check themes against the data, name them, write them up with quotes. Then have a second person code a random 20% or more blind and report agreement (`irr::kappa2`, aim for kappa ≥ .70). Text-analysis (word counts, sentiment) is the fast first pass; this is the careful one. Count how many comments fall in each theme so the write-up is not just vivid quotes.
+
+### measurement-invariance
+Use before comparing scale scores across groups or years (SWLS 2025 vs 2026, Thriving vs Distressed). Otherwise a gap could mean the questions were read differently. Fit the CFA in steps with `lavaan::cfa(group="g")`: configural (same shape), then `group.equal="loadings"` (metric), then `c("loadings","intercepts")` (scalar; thresholds for ordered items). Accept each step if CFI drops by less than .01 (Cheung & Rensvold 2002). Scalar holds: compare means. Only metric: compare correlations, not means. `semTools::measEq.syntax` writes the models. Needs about 200 per group.
+
+### latent-transition
+Use for "did people move between types over time": the same people, the same items, at two or more waves. Find the types at each wave first (latent-profile or latent-class), check that they mean the same thing at each wave (measurement-invariance), then estimate the chance of moving from each type to each other type. R: the `LMest` package (latent Markov models) or `depmixS4`; Mplus is the standard tool. Needs a panel (the same people re-contacted), and a few hundred people who answered every wave.
+
 ## Regularized and tree-based regression
 
 ### regularized-regression

@@ -1,6 +1,6 @@
 # analysis-flow
 
-A Claude Code skill that picks the right analysis before you run one. Describe your problem in plain words. Claude walks it through the Five Questions flowchart, filters an inventory of 253 analyses (203 statistical methods plus the 50 BABOK business analysis techniques), and recommends up to five. Each pick comes with a story and a concept to help you remember it. Nothing runs until you say OK.
+A Claude Code skill that picks the right analysis before you run one. Describe your problem in plain words. Claude walks it through the Five Questions flowchart, filters an inventory of 258 analyses (208 statistical methods plus the 50 BABOK business analysis techniques), and recommends up to five. Each pick comes with a story and a concept to help you remember it. Nothing runs until you say OK.
 
 ## How it works
 
@@ -8,9 +8,12 @@ A Claude Code skill that picks the right analysis before you run one. Describe y
 flowchart TD
     A["You describe the problem<br/>'What drives revenue across 300 KPIs?'"] --> B{"Numbers, or people,<br/>process and decisions?"}
     B -- "People, process, decisions" --> BA["Business branch<br/>50 BABOK techniques"]
-    B -- Numbers --> C{"Data yet?"}
+    B -- Numbers --> Q0{"Q0 What claim?<br/>describe, predict, or cause"}
+    Q0 -- Cause --> DAG["Draw the causal diagram<br/>what to control for"]
+    Q0 -- "Describe or predict" --> C{"Data yet?"}
+    DAG --> C
     C -- No --> D["Design the study<br/>power, experiments"]
-    C -- Yes --> CL["Clean first<br/>missing data, Likert check"]
+    C -- Yes --> CL["Clean first<br/>missing data, Likert, who answered"]
     CL --> Q1{"Q1 How many variables?<br/>one / several / way too many"}
     Q1 --> Q4{"Q4 Is one the outcome?"}
     Q4 -- Yes --> Q3["Q3 Outcome type<br/>number, yes/no, category, rank, count, time"]
@@ -21,10 +24,11 @@ flowchart TD
     Q2 --> R
     D --> R
     BA --> R
-    R["route.py filters inventory.txt<br/>253 analyses"] --> P["Up to 5 picks<br/>method, story, concept, why, checks, R recipe"]
+    R["route.py filters inventory.txt<br/>258 analyses"] --> P["Up to 5 picks<br/>method, story, concept, why, checks, R recipe"]
     P --> OK{"You OK it?"}
     OK -- No --> A
-    OK -- Yes --> RUN["Claude writes and runs the R"]
+    OK -- Yes --> PLAN["Plan written down first<br/>method, outcome, what counts"]
+    PLAN --> RUN["Claude writes and runs the R"]
     RUN --> LOG["Result logged in playbook.md<br/>as a one-line story"]
     LOG -. "your flowchart grows" .-> R
 ```

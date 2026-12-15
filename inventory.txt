@@ -29,11 +29,12 @@ mds | Can I draw a map from how similar things are? | reduce,explain | M,T | non
 variable-clustering | Which variables can stand in for the others? | reduce | T | none | ind | ClustOfVar::hclustvar
 +item-response-theory | Which questions are hard, and which separate people best? | reduce,explain | T | none | ind | mirt::mirt
 +bifactor | Is there one general factor plus smaller ones? | reduce,explain | T | none | ind | psych::omega, lavaan::cfa
-+measurement-invariance | Does the scale mean the same thing in every group? | reduce,compare | T | none | ind | semTools::measEq.syntax
+measurement-invariance | Does the scale mean the same thing in every group or year? | reduce,compare | T | none | ind,rep | semTools::measEq.syntax, lavaan group.equal=
 +differential-item-functioning | Is one question unfair to a group? | reduce,compare | T | none | ind | lordif::lordif, difR::difLogistic
 independent-components | What separate signals were mixed together? | reduce | T | none | *  | fastICA::fastICA
 tsne-umap | Can I see the shape of very wide data in 2D? | reduce,describe | T | none | ind | Rtsne::Rtsne, uwot::umap
 text-analysis | What are people saying, and how do they feel? | reduce,describe | M,T | none | ind | tidytext::unnest_tokens
+thematic-analysis | What themes are in these comments or interviews, read by a person? | reduce,describe | M,T | none | ind | by hand (Braun & Clarke 2006), second coder with irr::kappa2
 topic-model | What topics run through all this text? | reduce,classify | T | none | ind | topicmodels::LDA
 lasso | Which few predictors survive out of many? | reduce,predict | M,T | cont,bin,nom,count,time | ind | glmnet::cv.glmnet
 pls-regression | Too many correlated predictors: can I still predict Y? | reduce,predict | T | cont,multi | ind | pls::plsr
@@ -71,6 +72,7 @@ kprototypes | Who looks alike, with numbers and categories mixed? | classify | M
 dbscan | Are there odd-shaped groups, and who fits nowhere? | classify | M,T | none | ind,geo | dbscan::dbscan
 latent-profile | Are there hidden types, from number scores? | classify | M,T | none | ind | tidyLPA::estimate_profiles
 latent-class | Are there hidden types, from yes/no or category answers? | classify | M,T | none | ind | poLCA::poLCA
+latent-transition | Did people move between hidden types over time? | classify,explain | M,T | none | rep | LMest package (latent Markov), depmixS4; Mplus is the standard
 trajectory-groups | Are there hidden types of change over time? | classify | M | cont | rep,ts | lcmm::hlme
 anomaly-detection | Which cases do not belong? | classify | M,T | none | ind,ts | isotree::isolation.forest
 rfm-segmentation | Who are my best customers: recent, frequent, big spenders? | classify | M | none | ind | dplyr
@@ -94,6 +96,7 @@ kpi-gap | Across many KPIs, where is the best group furthest from the worst? | c
 anova | Are three or more group averages different? | compare | M | cont | ind | afex::aov_ez
 welch-anova | Same, when groups have different spreads? | compare | M | cont | ind | oneway.test
 kruskal-wallis | Are three or more groups different, with skewed or ranked data? | compare | M | ord,cont,count | ind | kruskal.test
+multiple-comparisons | Is it still real after running many tests? | compare,explain,describe | M,T | * | * | p.adjust(method="holm" or "BH")
 +post-hoc-tests | Which groups exactly differ? | compare | M | cont,bin,count,ord | ind,rep | emmeans::emmeans, TukeyHSD
 +repeated-measures-anova | Did the same people change across three or more times? | compare | M | cont | rep | afex::aov_ez(within=)
 friedman | Same, with skewed or ranked data? | compare | M | ord,cont | rep | friedman.test
@@ -203,6 +206,8 @@ bayesian-regression | What drives Y, using what I already knew? | explain,predic
 multivariate-decomposition | Why is the gap between two groups there? | explain | M | cont | ind | oaxaca::oaxaca
 
 ## Design a study, before any data
+causal-diagram | What do I have to control for to claim X causes Y? | design,explain | M | * | * | dagitty::adjustmentSets
+analysis-plan | What will I run, and what counts as a finding, decided before I look? | design | * | * | * | a row in playbook.md Plans (OSF template for papers)
 power-analysis | How many people do I need? | design | * | * | * | pwr::pwr.t.test, simr::powerSim
 fractional-factorial-2kp | Which of many changes matter, in few runs? | design,compare,explain | M | cont | ind | FrF2::FrF2
 full-factorial | How do a few changes work together? | design,compare | M | cont,bin | ind | DoE.base::fac.design
